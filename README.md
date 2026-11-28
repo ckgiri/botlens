@@ -1,53 +1,65 @@
 # botlens
 
-**See which AI crawlers visit your site.** botlens reads your server logs and shows every AI bot that came by: GPTBot, ClaudeBot, OAI-SearchBot, PerplexityBot and 20+ more. It tells training crawlers apart from AI search, catches fake bots using each operator's official IP ranges, and checks your robots.txt.
+**Find out which AI bots crawl your site, and which ones send visitors back.**
+
+Point botlens at your server logs. In a few seconds you see every AI crawler (GPTBot, ClaudeBot, PerplexityBot and 25 more), how much bandwidth each one uses, how many visitors each AI company sends you in return, which "bots" are fakes, and whether your robots.txt does what you think.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ckgiri/botlens/main/docs/report.svg" alt="botlens report: AI crawlers by purpose with requests, bandwidth, verification and robots.txt policy, the most-crawled sections, and findings such as 212 fake GPTBot requests" width="100%">
+  <img src="https://raw.githubusercontent.com/ckgiri/botlens/main/docs/report.svg" alt="botlens report: AI crawlers with requests, bandwidth and verification; traffic each AI company sends back (OpenAI 1 visit per 7 crawls, Perplexity 1 per 3, ByteDance none); most-crawled sections; findings such as 212 fake GPTBot requests" width="100%">
 </p>
 <p align="center"><sub>Report from a demo log. GPTBot, OAI-SearchBot and PerplexityBot were verified live against the operators' published IP ranges.</sub></p>
 
-AI crawlers come in different kinds, and blocking the wrong one costs you. OpenAI's **GPTBot** collects training data, while **OAI-SearchBot** powers ChatGPT search. Block both and your pages vanish from ChatGPT's answers. botlens shows what each bot is doing on your site and whether your robots.txt matches what you want.
-
-- **28 AI crawlers**, each labeled by purpose: training, AI search, or fetching a page because a user asked an assistant about it.
-- **Fake bot detection:** checks requests against official IP lists (OpenAI, Perplexity) and reverse DNS (Google, Apple).
-- **robots.txt checks:** finds blocked search bots, inconsistent training policies, and bots that ignore your rules.
-- **Local and private:** your logs never leave your machine. Zero dependencies.
-
-## Usage
+## Quick start
 
 ```bash
-npx botlens access.log                        # one log
-npx botlens /var/log/nginx/access.log*        # rotated logs, .gz included
-cat access.log | npx botlens -                # standard input
-npx botlens access.log --verify               # catch fake bots (fetches official IP ranges)
-npx botlens access.log --robots https://example.com   # compare traffic with your robots.txt
-npx botlens access.log --since 7d --format markdown
+npx botlens access.log
 ```
 
-| Option | |
+No install, no account, and your logs never leave your machine.
+
+## What you learn
+
+- **Who's crawling:** every AI bot, what it's for (training, AI search, or fetching a page for a user), and how much bandwidth it uses.
+- **Who sends traffic back:** visitors arriving from ChatGPT, Perplexity, Claude, Gemini and Copilot, compared with how much each company crawls you. Decide which bots are worth allowing.
+- **Who's faking it:** scrapers pretending to be GPTBot or PerplexityBot, caught with each company's official IP list.
+- **Whether robots.txt works:** blocked AI search bots you meant to allow, training bots you forgot, and bots ignoring your rules.
+
+## Common tasks
+
+| I want to… | Run |
 |---|---|
-| `--verify` | Check claimed bots against official IP ranges and reverse DNS. Range lists are cached for a day. |
-| `--robots <path\|url>` | Load robots.txt, show each bot's policy and count requests to disallowed paths |
-| `--since <when>` | `7d`, `24h` or a date (`2026-11-01`) |
-| `--top <n>` | Paths and sections to list (default 5) |
-| `--format terminal\|markdown\|json` | Output format |
-| `--output <file>` | Write the report to a file |
+| See which AI bots visit | `npx botlens access.log` |
+| Catch fake bots | `npx botlens access.log --verify` |
+| Check bots against my robots.txt | `npx botlens access.log --robots https://example.com` |
+| See the last week only | `npx botlens access.log --since 7d` |
+| See what changed this month | `npx botlens access.log --compare 30d` |
+| Analyze rotated and zipped logs | `npx botlens /var/log/nginx/access.log*` |
+| Get a spreadsheet | `npx botlens access.log --format csv > bots.csv` |
+| Post a report in a PR or issue | `npx botlens access.log --format markdown` |
+| Check any site's robots.txt | `npx botlens robots check https://example.com` |
+| Block AI training, keep AI search | `npx botlens robots --block training` |
 
-### Supported logs
+## Where are my logs?
 
-- **Nginx and Apache:** combined and common log formats
-- **JSON lines:** Cloudflare (Logpush), Vercel log drains, and most JSON loggers. botlens finds the IP, path, status, size, user agent and time fields automatically.
+| Server or platform | Usually here |
+|---|---|
+| Nginx | `/var/log/nginx/access.log` |
+| Apache | `/var/log/apache2/access.log` or `/var/log/httpd/access_log` |
+| Cloudflare | Logpush JSON files |
+| Vercel | Log drain output (JSON lines) |
+| Anything else | Any combined-format or JSON-lines access log; pipe it in with `-` |
 
-## robots.txt for AI crawlers
+To see visitors from AI answers, the log needs the **referrer** field. Nginx's and Apache's default "combined" format includes it.
 
-Check any site's policy, here The New York Times' public robots.txt:
+## robots.txt for AI bots
+
+Check a site's policy. Here, The New York Times' public robots.txt:
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ckgiri/botlens/main/docs/robots-check.svg" alt="botlens robots check output: AI search bots such as OAI-SearchBot and PerplexityBot are blocked, with advice to block only training bots, and two training crawlers left uncovered" width="100%">
 </p>
 
-Generate a policy that blocks training but keeps AI search and assistants:
+Create a policy that stops AI training but keeps you visible in AI answers:
 
 ```
 $ npx botlens robots --block training
@@ -61,27 +73,62 @@ User-agent: Applebot-Extended
 Disallow: /
 ```
 
-`Google-Extended` and `Applebot-Extended` never appear in logs, but they're how you opt out of Gemini and Apple Intelligence training without leaving Google Search, Siri or Spotlight.
+Paste it into your robots.txt. Use `--block training,search` to block more.
 
-## Crawlers
+## Options
 
-| Purpose | Bots |
+| Option | What it does |
+|---|---|
+| `--verify` | Checks bots against official IP lists (OpenAI, Perplexity) and reverse DNS (Google, Apple). Needs internet; lists are cached for a day. |
+| `--robots <file or URL>` | Shows each bot's robots.txt policy and counts requests to blocked pages |
+| `--since <7d, 24h or date>` | Only counts recent requests |
+| `--compare <7d, 30d…>` | Compares the latest period with the one before, per bot |
+| `--top <n>` | How many pages and sections to list (default 5) |
+| `--format <terminal, markdown, json or csv>` | Output format |
+| `--output <file>` | Saves the report to a file |
+
+## FAQ
+
+**Should I block AI bots?**
+It depends on what you get back. Training bots (GPTBot, ClaudeBot, CCBot) use your content to build models and send no visitors. AI search bots (OAI-SearchBot, PerplexityBot) are how your pages get cited in AI answers, and they bring traffic. The "Traffic sent back" table shows what each company actually sends you.
+
+**Why does a bot say "can't verify"?**
+Only some companies publish a way to check their crawlers. OpenAI and Perplexity publish IP lists; Google and Apple support reverse DNS. Others don't, so botlens can't tell their real crawler from an impostor.
+
+**Why does Google show 0 AI crawls?**
+Google's AI answers are fed by the regular Googlebot, which botlens counts as a search engine, not an AI crawler. Visits from Gemini are still counted.
+
+**Does botlens upload my logs?**
+No. Everything runs locally. With `--verify`, botlens downloads the public IP lists and makes DNS lookups; nothing about your logs is sent anywhere.
+
+## Supported crawlers
+
+<details>
+<summary>28 AI crawlers and 10 AI products</summary>
+
+| Purpose | Crawlers |
 |---|---|
 | Training | GPTBot, ClaudeBot, anthropic-ai, Bytespider, CCBot, Meta-ExternalAgent, FacebookBot, cohere-training-data-crawler, AI2Bot, Diffbot, Timpibot, ImagesiftBot, omgili |
 | AI search | OAI-SearchBot, Claude-SearchBot, PerplexityBot, Applebot, Amazonbot, DuckAssistBot, YouBot |
 | User fetch | ChatGPT-User, Claude-User, Perplexity-User, Meta-ExternalFetcher, MistralAI-User |
 | Other AI | GoogleOther, Google-CloudVertexBot, cohere-ai |
 
-Verified against official sources: OpenAI's and Perplexity's published IP lists, and reverse DNS for Google and Apple. Other operators don't publish a way to verify, so their traffic shows as "can't verify". The list changes often: pull requests that add crawlers or verification sources are welcome.
+Visits are counted from ChatGPT, Perplexity, Claude, Gemini, Copilot, Meta AI, Le Chat, DeepSeek, Grok and You.com, by referrer or the `utm_source` tag some of them add to links.
 
-## API
+robots.txt checks also cover `Google-Extended` and `Applebot-Extended`, which opt you out of Gemini and Apple Intelligence training without affecting Google Search, Siri or Spotlight.
+
+New bots appear all the time. Pull requests adding crawlers, AI products or verification sources are welcome.
+</details>
+
+## Use it from code
 
 ```ts
-import { analyze, formatReport, generateRobots } from "botlens";
+import { analyze, formatReport } from "botlens";
 
-const report = await analyze({ files: ["access.log"], verify: true, robots: "https://example.com" });
-report.bots;      // per-bot requests, bandwidth, verification, robots.txt policy
-report.findings;  // plain-language warnings
+const report = await analyze({ files: ["access.log"], verify: true });
+report.bots;       // per-crawler requests, bandwidth, verification
+report.operators;  // AI crawls vs visitors sent, per company
+report.findings;   // plain-language advice
 console.log(formatReport(report, "markdown"));
 ```
 

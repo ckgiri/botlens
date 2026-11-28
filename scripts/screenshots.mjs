@@ -24,14 +24,15 @@ let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 const lines = [];
-const add = (n, ip, ua, paths, size, status = 200) => {
+const add = (n, ip, ua, paths, size, status = 200, referrer = "-") => {
   for (let i = 0; i < n; i++) {
     const day = String(1 + Math.floor(rand() * 28)).padStart(2, "0");
     const t = `${day}/Nov/2026:${String(Math.floor(rand() * 24)).padStart(2, "0")}:${String(Math.floor(rand() * 60)).padStart(2, "0")}:00 +0000`;
     const st = typeof status === "function" ? status() : status;
-    lines.push(`${typeof ip === "function" ? ip() : ip} - - [${t}] "GET ${pick(paths)} HTTP/1.1" ${st} ${Math.round(size * (0.6 + rand() * 0.8))} "-" "${ua}"`);
+    lines.push(`${typeof ip === "function" ? ip() : ip} - - [${t}] "GET ${pick(paths)} HTTP/1.1" ${st} ${Math.round(size * (0.6 + rand() * 0.8))} "${referrer}" "${ua}"`);
   }
 };
+const visitor = () => `81.${Math.floor(rand() * 200)}.${Math.floor(rand() * 250)}.${Math.floor(rand() * 250)}`;
 const blog = Array.from({ length: 40 }, (_, i) => `/blog/post-${i + 1}`);
 const docsPaths = Array.from({ length: 25 }, (_, i) => `/docs/guide-${i + 1}`);
 const tags = Array.from({ length: 60 }, (_, i) => `/tag/topic-${i + 1}`);
@@ -42,7 +43,13 @@ add(1210, "160.79.104.10", UA.claude, [...blog, ...tags], 21_000, () => (rand() 
 add(260, "107.20.236.150", UA.perplexity, [...docsPaths, ...blog], 11_000);
 add(940, () => `47.128.${Math.floor(rand() * 40)}.${Math.floor(rand() * 250)}`, UA.bytespider, [...tags, ...blog], 18_000);
 add(310, "57.141.0.9", UA.meta, blog, 16_000);
-add(5200, () => `81.${Math.floor(rand() * 200)}.${Math.floor(rand() * 250)}.${Math.floor(rand() * 250)}`, UA.chrome, [...blog, ...docsPaths, "/", "/pricing"], 60_000);
+add(5200, visitor, UA.chrome, [...blog, ...docsPaths, "/", "/pricing"], 60_000);
+// People arriving from AI answers (by referrer, plus ChatGPT's utm_source tag).
+add(300, visitor, UA.chrome, [...docsPaths, "/pricing"], 60_000, 200, "https://chatgpt.com/");
+add(40, visitor, UA.chrome, ["/pricing?utm_source=chatgpt.com", "/docs/guide-3?utm_source=chatgpt.com"], 60_000);
+add(95, visitor, UA.chrome, docsPaths, 60_000, 200, "https://www.perplexity.ai/");
+add(31, visitor, UA.chrome, blog, 60_000, 200, "https://gemini.google.com/");
+add(22, visitor, UA.chrome, blog, 60_000, 200, "https://claude.ai/");
 add(700, "66.249.66.1", UA.google, [...blog, ...docsPaths], 22_000);
 writeFileSync(join(work, "access.log"), `${lines.join("\n")}\n`);
 writeFileSync(

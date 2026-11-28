@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { createGunzip } from "node:zlib";
 import { BOTS, classify, isOtherBot, PURPOSE_LABEL, type Bot, type Purpose } from "./bots.js";
 import { parseLine } from "./parse.js";
+import { aiSource, type AiSource } from "./referrals.js";
 import { checkRobots, isAllowed, parseRobots, policyFor, type Finding, type Policy, type RobotsGroup } from "./robots.js";
 import { verifyBot, type IpStatus, type VerifyOptions } from "./verify.js";
 
@@ -42,6 +43,20 @@ export interface Report {
   sections: Array<{ section: string; requests: number; bytes: number; share: number }>;
   verified: boolean;
   robots?: { source: string; found: boolean; policies: Array<{ name: string; purpose: Purpose; policy: Policy }> };
+  /** Human visits that arrived from AI products (by referrer or utm_source). */
+  referrals: Array<{ product: string; operator: string; visits: number; topPages: Array<{ path: string; visits: number }> }>;
+  /** Per company: requests its crawlers made (fake bots excluded) vs visitors its AI products sent. */
+  operators: Array<{ operator: string; crawled: number; visits: number; crawlsPerVisit: number | null; products: string[] }>;
+  /** False when the logs have no referrer field, so AI visits can only be found through utm_source tags. */
+  hasReferrers: boolean;
+  /** Present with --compare: the latest N days vs the N days before. */
+  compare?: {
+    days: number;
+    current: { from: number; to: number };
+    previous: { from: number; to: number };
+    bots: Array<{ name: string; current: number; previous: number; change: number | null }>;
+    referrals: Array<{ product: string; current: number; previous: number; change: number | null }>;
+  };
   findings: Finding[];
 }
 
@@ -56,8 +71,12 @@ export interface AnalyzeOptions extends VerifyOptions {
   since?: number;
   /** Paths listed per bot. Default 5. */
   top?: number;
+  /** Compare the latest N days with the N days before (anchored at the newest log line). */
+  compareDays?: number;
   stdin?: NodeJS.ReadableStream;
 }
+
+const DAY = 86_400_000;
 
 const MAX_TRACKED = 50_000;
 
@@ -73,6 +92,24 @@ interface Acc {
   last?: number;
   /** path → requests, kept for robots.txt compliance (bounded). */
   disallowCandidates: Map<string, Map<string, number>>;
+  /** day index → requests, for --compare. */
+  daily: Map<number, number>;
+}
+
+interface ReferralAcc {
+  source: AiSource;
+  visits: number;
+  pages: Map<string, number>;
+  daily: Map<number, number>;
+}
+
+/** Percentage change, or null when there's no previous value to compare with. */
+const change = (current: number, previous: number) => (previous > 0 ? (current - previous) / previous : null);
+
+function windowSum(daily: Map<number, number>, fromDay: number, toDay: number): number {
+  let sum = 0;
+  for (const [d, n] of daily) if (d > fromDay && d <= toDay) sum += n;
+  return sum;
 }
 
 function section(path: string): string {
@@ -130,6 +167,7 @@ export async function analyze(options: AnalyzeOptions): Promise<Report> {
   const groups = options.robots ? await loadRobots(options.robots, fetchImpl) : undefined;
 
   const accs = new Map<string, Acc>();
+  const referralAccs = new Map<string, ReferralAcc>();
   const sections = new Map<string, { requests: number; bytes: number }>();
   const report: Report = {
     files: options.files,
@@ -142,6 +180,9 @@ export async function analyze(options: AnalyzeOptions): Promise<Report> {
     bots: [],
     sections: [],
     verified: Boolean(options.verify),
+    referrals: [],
+    operators: [],
+    hasReferrers: false,
     findings: [],
   };
 
@@ -162,11 +203,25 @@ export async function analyze(options: AnalyzeOptions): Promise<Report> {
         report.to = report.to === undefined ? entry.time : Math.max(report.to, entry.time);
       }
 
+      if (entry.referrer !== undefined) report.hasReferrers = true;
       const bot = classify(entry.userAgent);
       if (!bot) {
         if (isOtherBot(entry.userAgent)) {
           report.otherBots.requests++;
           report.otherBots.bytes += entry.bytes;
+          continue;
+        }
+        // A person. Did they arrive from an AI answer?
+        const source = aiSource(entry.referrer, entry.path);
+        if (source) {
+          let r = referralAccs.get(source.product);
+          if (!r) {
+            r = { source, visits: 0, pages: new Map(), daily: new Map() };
+            referralAccs.set(source.product, r);
+          }
+          r.visits++;
+          bump(r.pages, entry.path.split("?")[0]!);
+          if (entry.time !== undefined) bump(r.daily, Math.floor(entry.time / DAY));
         }
         continue;
       }
@@ -174,7 +229,7 @@ export async function analyze(options: AnalyzeOptions): Promise<Report> {
       report.ai.bytes += entry.bytes;
       let acc = accs.get(bot.name);
       if (!acc) {
-        acc = { bot, requests: 0, bytes: 0, clientErrors: 0, serverErrors: 0, paths: new Map(), ips: new Map(), disallowCandidates: new Map() };
+        acc = { bot, requests: 0, bytes: 0, clientErrors: 0, serverErrors: 0, paths: new Map(), ips: new Map(), disallowCandidates: new Map(), daily: new Map() };
         accs.set(bot.name, acc);
       }
       acc.requests++;
@@ -186,6 +241,7 @@ export async function analyze(options: AnalyzeOptions): Promise<Report> {
       if (entry.time !== undefined) {
         acc.first = acc.first === undefined ? entry.time : Math.min(acc.first, entry.time);
         acc.last = acc.last === undefined ? entry.time : Math.max(acc.last, entry.time);
+        bump(acc.daily, Math.floor(entry.time / DAY));
       }
       if (groups && entry.ip && !isAllowed(groups, bot.name, entry.path)) {
         let byPath = acc.disallowCandidates.get(entry.ip);
@@ -250,6 +306,61 @@ export async function analyze(options: AnalyzeOptions): Promise<Report> {
     .sort((a, b) => b.bytes - a.bytes || b.requests - a.requests)
     .slice(0, options.top ?? 5);
 
+  // Visits from AI products, and how they compare with each company's crawling.
+  report.referrals = [...referralAccs.values()]
+    .map((r) => ({
+      product: r.source.product,
+      operator: r.source.operator,
+      visits: r.visits,
+      topPages: [...r.pages].sort((a, b) => b[1] - a[1]).slice(0, options.top ?? 5).map(([path, visits]) => ({ path, visits })),
+    }))
+    .sort((a, b) => b.visits - a.visits || a.product.localeCompare(b.product));
+
+  const ops = new Map<string, { crawled: number; visits: number; products: Set<string> }>();
+  const op = (name: string) => {
+    let o = ops.get(name);
+    if (!o) {
+      o = { crawled: 0, visits: 0, products: new Set() };
+      ops.set(name, o);
+    }
+    return o;
+  };
+  for (const b of report.bots) op(b.operator).crawled += b.requests - b.verification.spoofed;
+  for (const r of report.referrals) {
+    const o = op(r.operator);
+    o.visits += r.visits;
+    o.products.add(r.product);
+  }
+  report.operators = [...ops]
+    .map(([operator, o]) => ({ operator, crawled: o.crawled, visits: o.visits, crawlsPerVisit: o.visits ? o.crawled / o.visits : null, products: [...o.products] }))
+    .sort((a, b) => b.crawled - a.crawled || b.visits - a.visits || a.operator.localeCompare(b.operator));
+
+  if (options.compareDays && report.to !== undefined) {
+    const days = options.compareDays;
+    const anchorDay = Math.floor(report.to / DAY);
+    const curFrom = anchorDay - days;
+    const prevFrom = anchorDay - 2 * days;
+    report.compare = {
+      days,
+      current: { from: (curFrom + 1) * DAY, to: (anchorDay + 1) * DAY - 1 },
+      previous: { from: (prevFrom + 1) * DAY, to: (curFrom + 1) * DAY - 1 },
+      bots: [...accs.values()]
+        .map((a) => {
+          const current = windowSum(a.daily, curFrom, anchorDay);
+          const previous = windowSum(a.daily, prevFrom, curFrom);
+          return { name: a.bot.name, current, previous, change: change(current, previous) };
+        })
+        .sort((x, y) => y.current - x.current),
+      referrals: [...referralAccs.values()]
+        .map((r) => {
+          const current = windowSum(r.daily, curFrom, anchorDay);
+          const previous = windowSum(r.daily, prevFrom, curFrom);
+          return { product: r.source.product, current, previous, change: change(current, previous) };
+        })
+        .sort((x, y) => y.current - x.current),
+    };
+  }
+
   if (options.robots) {
     report.robots = {
       source: options.robots,
@@ -279,6 +390,26 @@ function findings(report: Report, groups: RobotsGroup[] | undefined | null): Fin
     }
     if (bot.disallowedRequests) {
       out.push({ level: "warning", message: `${bot.name} made ${fmtCount(bot.disallowedRequests)} request(s) to paths your robots.txt disallows for it (if robots.txt changed during this period, some may predate the rule).` });
+    }
+  }
+
+  // What each AI company gives back for its crawling.
+  const withVisits = report.operators.filter((o) => o.visits > 0 && o.crawled > 0);
+  const best = [...withVisits].sort((a, b) => a.crawlsPerVisit! - b.crawlsPerVisit!)[0];
+  if (best && withVisits.length > 1) {
+    out.push({ level: "info", message: `${best.operator} sends the most traffic back: ${fmtCount(best.visits)} visitor(s) from ${fmtCount(best.crawled)} crawls (1 visit per ${Math.max(1, Math.round(best.crawlsPerVisit!))} crawls).` });
+  }
+  for (const o of report.operators) {
+    if (o.crawled >= 100 && o.visits === 0) {
+      out.push({ level: "info", message: `${o.operator} crawled ${fmtCount(o.crawled)} times and sent no visitors: a candidate to block if you don't benefit from it.` });
+    }
+  }
+  if (!report.hasReferrers) {
+    out.push({ level: "info", message: "These logs have no referrer field, so visits from AI answers can only be counted through utm_source tags. Use the combined log format to see them all." });
+  }
+  for (const b of report.compare?.bots ?? []) {
+    if (b.change !== null && b.current >= 50 && Math.abs(b.change) >= 0.5) {
+      out.push({ level: "info", message: `${b.name} crawled ${Math.round(Math.abs(b.change) * 100)}% ${b.change > 0 ? "more" : "less"} in the last ${report.compare!.days} days than in the ${report.compare!.days} before.` });
     }
   }
 

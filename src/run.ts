@@ -19,8 +19,9 @@ Options
   --verify            Check claimed bots against official IP ranges and reverse DNS (needs network)
   --robots <path|url> Compare traffic with robots.txt and report rule-breaking bots
   --since <when>      Only count recent requests: 7d, 24h or a date (2026-11-01)
+  --compare <days>    Compare the latest N days with the N days before: 7d, 30d
   --top <n>           Paths and sections to list (default: 5)
-  --format <type>     terminal | markdown | json (default: terminal)
+  --format <type>     terminal | markdown | json | csv (default: terminal)
   --output <file>     Write the report to a file
   -h, --help          Show help
   -v, --version       Show version
@@ -77,6 +78,7 @@ export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<num
         verify: { type: "boolean" },
         robots: { type: "string" },
         since: { type: "string" },
+        compare: { type: "string" },
         top: { type: "string" },
         format: { type: "string" },
         output: { type: "string" },
@@ -112,15 +114,22 @@ export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<num
     }
 
     const format = (values.format ?? "terminal") as OutputFormat;
-    if (!["terminal", "markdown", "json"].includes(format)) throw new Error("--format must be terminal, markdown or json");
+    if (!["terminal", "markdown", "json", "csv"].includes(format)) throw new Error("--format must be terminal, markdown, json or csv");
     const top = values.top === undefined ? undefined : Number(values.top);
     if (top !== undefined && !(Number.isInteger(top) && top > 0)) throw new Error("--top must be a positive whole number");
+    let compareDays: number | undefined;
+    if (values.compare !== undefined) {
+      const m = /^(\d+)d?$/.exec(values.compare.trim());
+      compareDays = m ? Number(m[1]) : NaN;
+      if (!(Number.isInteger(compareDays) && compareDays > 0)) throw new Error(`--compare must be a number of days like 7d or 30d, got "${values.compare}"`);
+    }
 
     const report = await analyze({
       files: positionals,
       robots: values.robots,
       verify: values.verify,
       since: values.since ? parseSince(values.since, io.now ?? Date.now()) : undefined,
+      compareDays,
       top,
       fetch: io.fetch,
       stdin: io.stdin,

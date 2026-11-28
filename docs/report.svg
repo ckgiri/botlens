@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1204" height="610" viewBox="0 0 1204 610" role="img" aria-label="botlens: AI crawler report">
-  <rect width="1204" height="610" rx="10" fill="#0d1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1204" height="910" viewBox="0 0 1204 910" role="img" aria-label="botlens: AI crawler report">
+  <rect width="1204" height="910" rx="10" fill="#0d1117"/>
   <rect width="1204" height="34" rx="10" fill="#161b22"/>
   <rect y="24" width="1204" height="10" fill="#161b22"/>
   <circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
@@ -7,30 +7,45 @@
   <g font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" xml:space="preserve">
     <text x="20" y="52"><tspan fill="#7ee787">$</tspan><tspan fill="#e6edf3"> npx botlens access.log --verify --robots robots.txt</tspan></text>
     <text x="20" y="72"></text>
-    <text x="20" y="92"><tspan fill="#e6edf3" font-weight="700">botlens</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#8b949e">·</tspan><tspan fill="#e6edf3"> 11,052 lines · 2026-11-01 → 2026-11-28</tspan></text>
+    <text x="20" y="92"><tspan fill="#e6edf3" font-weight="700">botlens</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#8b949e">·</tspan><tspan fill="#e6edf3"> 11,540 lines · 2026-11-01 → 2026-11-28</tspan></text>
     <text x="20" y="112"></text>
-    <text x="20" y="132"><tspan fill="#e6edf3">AI crawlers: </tspan><tspan fill="#e6edf3" font-weight="700">5,152</tspan><tspan fill="#e6edf3"> requests (46.6%) · </tspan><tspan fill="#e6edf3" font-weight="700">99.0 MB</tspan><tspan fill="#e6edf3"> (24.2% of bandwidth)</tspan></text>
+    <text x="20" y="132"><tspan fill="#e6edf3">AI crawlers: </tspan><tspan fill="#e6edf3" font-weight="700">5,152</tspan><tspan fill="#e6edf3"> requests (44.6%) · </tspan><tspan fill="#e6edf3" font-weight="700">99.0 MB</tspan><tspan fill="#e6edf3"> (22.7% of bandwidth)</tspan></text>
     <text x="20" y="152"></text>
-    <text x="20" y="172"><tspan fill="#e6edf3">  </tspan><tspan fill="#e6edf3" font-weight="700">Bot                 Operator    Purpose    Requests  Bandwidth  Errors  Verified            robots.txt</tspan></text>
-    <text x="20" y="192"><tspan fill="#e6edf3">  GPTBot              OpenAI      training      2,052    48.1 MB    0.0%  ✓ 89.7% ✗ 212 fake  partial</tspan></text>
-    <text x="20" y="212"><tspan fill="#e6edf3">  ClaudeBot           Anthropic   training      1,210    24.1 MB    7.8%  can't verify        allowed</tspan></text>
-    <text x="20" y="232"><tspan fill="#e6edf3">  Bytespider          ByteDance   training        940    16.2 MB    0.0%  can't verify        allowed</tspan></text>
-    <text x="20" y="252"><tspan fill="#e6edf3">  OAI-SearchBot       OpenAI      AI search       380     3.2 MB    0.0%  ✓ 100.0%            allowed</tspan></text>
-    <text x="20" y="272"><tspan fill="#e6edf3">  Meta-ExternalAgent  Meta        training        310     4.6 MB    0.0%  can't verify        allowed</tspan></text>
-    <text x="20" y="292"><tspan fill="#e6edf3">  PerplexityBot       Perplexity  AI search       260     2.7 MB    0.0%  ✓ 100.0%            allowed</tspan></text>
-    <text x="20" y="312"></text>
-    <text x="20" y="332"><tspan fill="#e6edf3" font-weight="700">Most-crawled sections</tspan></text>
-    <text x="20" y="352"><tspan fill="#e6edf3">  /tag/      2,684 req  55.8 MB  56.4%</tspan></text>
-    <text x="20" y="372"><tspan fill="#e6edf3">  /blog/     1,976 req  38.7 MB  39.1%</tspan></text>
-    <text x="20" y="392"><tspan fill="#e6edf3">  /docs/       470 req   4.2 MB   4.3%</tspan></text>
-    <text x="20" y="412"><tspan fill="#e6edf3">  /pricing/     18 req   139 KB   0.1%</tspan></text>
-    <text x="20" y="432"><tspan fill="#e6edf3">  /private/      4 req   120 KB   0.1%</tspan></text>
-    <text x="20" y="452"></text>
-    <text x="20" y="472"><tspan fill="#e6edf3" font-weight="700">Findings</tspan></text>
-    <text x="20" y="492"><tspan fill="#e6edf3">  </tspan><tspan fill="#e3b341">⚠</tspan><tspan fill="#e6edf3"> 212 request(s) claimed to be GPTBot but came from IPs OpenAI doesn't use: fake GPTBot traffic (likely scrapers).</tspan></text>
-    <text x="20" y="512"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> AI crawlers spend 56% of their bandwidth on /tag/: block or rate-limit it if those pages don't need to be in AI answers.</tspan></text>
-    <text x="20" y="532"><tspan fill="#e6edf3">  </tspan><tspan fill="#e3b341">⚠</tspan><tspan fill="#e6edf3"> Inconsistent training policy: CCBot is blocked, but GPTBot, ClaudeBot, anthropic-ai and 9 more can still collect training data.</tspan></text>
-    <text x="20" y="552"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> Add "User-agent: Google-Extended" / "Disallow: /" — it opts out of Gemini training without affecting Google Search.</tspan></text>
-    <text x="20" y="572"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> Add "User-agent: Applebot-Extended" / "Disallow: /" — it opts out of Apple Intelligence training without affecting Siri and Spotlight.</tspan></text>
+    <text x="20" y="172"><tspan fill="#e6edf3" font-weight="700">Crawlers</tspan></text>
+    <text x="20" y="192"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">Bot                 Operator    Purpose    Requests  Bandwidth  Errors  Verified            robots.txt</tspan></text>
+    <text x="20" y="212"><tspan fill="#e6edf3">  GPTBot              OpenAI      training      2,052    48.1 MB    0.0%  ✓ 89.7% ✗ 212 fake  partial</tspan></text>
+    <text x="20" y="232"><tspan fill="#e6edf3">  ClaudeBot           Anthropic   training      1,210    24.1 MB    7.8%  can't verify        allowed</tspan></text>
+    <text x="20" y="252"><tspan fill="#e6edf3">  Bytespider          ByteDance   training        940    16.2 MB    0.0%  can't verify        allowed</tspan></text>
+    <text x="20" y="272"><tspan fill="#e6edf3">  OAI-SearchBot       OpenAI      AI search       380     3.2 MB    0.0%  ✓ 100.0%            allowed</tspan></text>
+    <text x="20" y="292"><tspan fill="#e6edf3">  Meta-ExternalAgent  Meta        training        310     4.6 MB    0.0%  can't verify        allowed</tspan></text>
+    <text x="20" y="312"><tspan fill="#e6edf3">  PerplexityBot       Perplexity  AI search       260     2.7 MB    0.0%  ✓ 100.0%            allowed</tspan></text>
+    <text x="20" y="332"></text>
+    <text x="20" y="352"><tspan fill="#e6edf3" font-weight="700">Traffic sent back</tspan></text>
+    <text x="20" y="372"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">Operator    AI crawls  Visitors sent  Crawls per visit</tspan></text>
+    <text x="20" y="392"><tspan fill="#e6edf3">  OpenAI          2,220            340                 7</tspan></text>
+    <text x="20" y="412"><tspan fill="#e6edf3">  Anthropic       1,210             22                55</tspan></text>
+    <text x="20" y="432"><tspan fill="#e6edf3">  ByteDance         940              0         no visits</tspan></text>
+    <text x="20" y="452"><tspan fill="#e6edf3">  Meta              310              0         no visits</tspan></text>
+    <text x="20" y="472"><tspan fill="#e6edf3">  Perplexity        260             95                 3</tspan></text>
+    <text x="20" y="492"><tspan fill="#e6edf3">  Google              0             31                 –</tspan></text>
+    <text x="20" y="512"><tspan fill="#8b949e">  Visits from: ChatGPT 340 · Perplexity 95 · Gemini 31 · Claude 22</tspan></text>
+    <text x="20" y="532"></text>
+    <text x="20" y="552"><tspan fill="#e6edf3" font-weight="700">Most-crawled sections</tspan></text>
+    <text x="20" y="572"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">Section    Requests  Bandwidth  Share</tspan></text>
+    <text x="20" y="592"><tspan fill="#e6edf3">  /tag/         2,684    55.8 MB  56.4%</tspan></text>
+    <text x="20" y="612"><tspan fill="#e6edf3">  /blog/        1,976    38.7 MB  39.1%</tspan></text>
+    <text x="20" y="632"><tspan fill="#e6edf3">  /docs/          470     4.2 MB   4.3%</tspan></text>
+    <text x="20" y="652"><tspan fill="#e6edf3">  /pricing/        18     139 KB   0.1%</tspan></text>
+    <text x="20" y="672"><tspan fill="#e6edf3">  /private/         4     120 KB   0.1%</tspan></text>
+    <text x="20" y="692"></text>
+    <text x="20" y="712"><tspan fill="#e6edf3" font-weight="700">Findings</tspan></text>
+    <text x="20" y="732"><tspan fill="#e6edf3">  </tspan><tspan fill="#e3b341">⚠</tspan><tspan fill="#e6edf3"> 212 request(s) claimed to be GPTBot but came from IPs OpenAI doesn't use: fake GPTBot traffic (likely scrapers).</tspan></text>
+    <text x="20" y="752"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> Perplexity sends the most traffic back: 95 visitor(s) from 260 crawls (1 visit per 3 crawls).</tspan></text>
+    <text x="20" y="772"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> ByteDance crawled 940 times and sent no visitors: a candidate to block if you don't benefit from it.</tspan></text>
+    <text x="20" y="792"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> Meta crawled 310 times and sent no visitors: a candidate to block if you don't benefit from it.</tspan></text>
+    <text x="20" y="812"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> AI crawlers spend 56% of their bandwidth on /tag/: block or rate-limit it if those pages don't need to be in AI answers.</tspan></text>
+    <text x="20" y="832"><tspan fill="#e6edf3">  </tspan><tspan fill="#e3b341">⚠</tspan><tspan fill="#e6edf3"> Inconsistent training policy: CCBot is blocked, but GPTBot, ClaudeBot, anthropic-ai and 9 more can still collect training data.</tspan></text>
+    <text x="20" y="852"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> Add "User-agent: Google-Extended" / "Disallow: /" — it opts out of Gemini training without affecting Google Search.</tspan></text>
+    <text x="20" y="872"><tspan fill="#e6edf3">  </tspan><tspan fill="#8b949e">•</tspan><tspan fill="#e6edf3"> Add "User-agent: Applebot-Extended" / "Disallow: /" — it opts out of Apple Intelligence training without affecting Siri and Spotlight.</tspan></text>
   </g>
 </svg>

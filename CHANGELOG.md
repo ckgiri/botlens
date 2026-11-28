@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- **Traffic sent back:** counts visitors arriving from ChatGPT, Perplexity, Claude, Gemini, Copilot, Meta AI, Le Chat, DeepSeek, Grok and You.com (by referrer or `utm_source`), and compares them with each company's AI crawling: crawls per visit, best return, and companies that crawl without sending anyone.
+- `--compare <days>`: the latest period vs the one before, per crawler and per AI product, with big changes called out.
+- `--format csv`: one row per crawler for spreadsheets.
+- Reads the referrer field from combined logs and JSON (Cloudflare `ClientRequestReferer`, `referer`, `http_referer`…), and says when logs don't have one.
+- Simpler README with common tasks, where to find logs, and an FAQ.
+
 ## 1.0.0
 
 - First release.

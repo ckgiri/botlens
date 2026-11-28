@@ -6,10 +6,12 @@ export interface LogEntry {
   status?: number;
   bytes: number;
   userAgent: string;
+  /** Referer header; undefined when the log format has no referrer field. "" when present but empty or "-". */
+  referrer?: string;
 }
 
 // Combined and common log formats (Nginx, Apache, most CDNs' "combined" output).
-const COMBINED = /^(\S+) \S+ \S+ \[([^\]]+)\] "(?:[A-Z]+ )?(\S+)(?: [^"]*)?" (\d{3}|-) (\d+|-)(?: "(?:[^"\\]|\\.)*" "((?:[^"\\]|\\.)*)")?/;
+const COMBINED = /^(\S+) \S+ \S+ \[([^\]]+)\] "(?:[A-Z]+ )?(\S+)(?: [^"]*)?" (\d{3}|-) (\d+|-)(?: "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)")?/;
 
 const MONTHS: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
 
@@ -49,6 +51,7 @@ const KEYS = {
   status: ["edgeresponsestatus", "status", "statuscode", "status_code", "response.status", "originresponsestatus", "sc-status"],
   bytes: ["edgeresponsebytes", "body_bytes_sent", "bytes_sent", "bytes", "responsesize", "response_size", "size", "response.bytes", "sc-bytes"],
   time: ["edgestarttimestamp", "timestamp", "@timestamp", "time", "time_local", "datetime", "date"],
+  referrer: ["clientrequestreferer", "referer", "referrer", "http_referer", "request.headers.referer", "cs(referer)"],
 };
 
 /** Flatten nested JSON into lowercase dotted paths plus bare leaf names (first occurrence wins). */
@@ -97,7 +100,10 @@ function parseJsonLine(line: string): LogEntry | undefined {
   const ip = pick(map, KEYS.ip);
   const status = Number(pick(map, KEYS.status));
   const bytes = Number(pick(map, KEYS.bytes));
+  const hasReferrerField = KEYS.referrer.some((k) => map.has(k));
+  const referrer = pick(map, KEYS.referrer);
   return {
+    referrer: hasReferrerField ? (typeof referrer === "string" && referrer !== "-" ? referrer : "") : undefined,
     ip: typeof ip === "string" ? ip.split(",")[0]!.trim() : undefined,
     time: parseAnyTime(pick(map, KEYS.time)),
     path: toPath(rawPath),
@@ -120,6 +126,7 @@ export function parseLine(line: string): LogEntry | undefined {
     path: toPath(m[3]!),
     status: m[4] === "-" ? undefined : Number(m[4]),
     bytes: m[5] === "-" ? 0 : Number(m[5]),
-    userAgent: (m[6] ?? "").replace(/\\(.)/g, "$1"),
+    userAgent: (m[7] ?? "").replace(/\\(.)/g, "$1"),
+    referrer: m[6] === undefined ? undefined : m[6] === "-" ? "" : m[6].replace(/\\(.)/g, "$1"),
   };
 }
