@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { analyze } from "./analyze.js";
 import type { Purpose } from "./bots.js";
 import { formatReport, type OutputFormat } from "./format.js";
-import { checkRobots, generateRobots, parseRobots } from "./robots.js";
+import { analyzeRobots, generateRobots } from "./robots.js";
 
 declare const __VERSION__: string;
 const VERSION = typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev";
@@ -13,7 +13,7 @@ const HELP = `botlens - see which AI crawlers visit your site
 Usage
   botlens <log files...> [options]       Analyze access logs (.gz works; - reads stdin)
   botlens robots --block <purposes>      Print a robots.txt policy for AI crawlers
-  botlens robots check <file or URL>     Check an existing robots.txt
+  botlens robots check <file|URL|->      Check an existing robots.txt (- reads stdin)
 
 Options
   --verify            Check claimed bots against official IP ranges and reverse DNS (needs network)
@@ -22,6 +22,7 @@ Options
   --compare <days>    Compare the latest N days with the N days before: 7d, 30d
   --top <n>           Paths and sections to list (default: 5)
   --format <type>     terminal | markdown | json | csv (default: terminal)
+                      robots check: terminal | json
   --output <file>     Write the report to a file
   -h, --help          Show help
   -v, --version       Show version
@@ -56,7 +57,12 @@ export function parseSince(value: string, now: number): number {
   return date;
 }
 
-async function readRobotsSource(source: string, fetchImpl: typeof fetch): Promise<string | undefined> {
+async function readRobotsSource(source: string, fetchImpl: typeof fetch, stdin?: NodeJS.ReadableStream): Promise<string | undefined> {
+  if (source === "-") {
+    let text = "";
+    for await (const chunk of stdin ?? process.stdin) text += typeof chunk === "string" ? chunk : (chunk as Buffer).toString("utf8");
+    return text;
+  }
   if (/^https?:\/\//i.test(source)) {
     const url = new URL(source);
     if (url.pathname === "/" || url.pathname === "") url.pathname = "/robots.txt";
@@ -66,7 +72,12 @@ async function readRobotsSource(source: string, fetchImpl: typeof fetch): Promis
     return res.text();
   }
   const { readFile } = await import("node:fs/promises");
-  return readFile(source, "utf8");
+  try {
+    return await readFile(source, "utf8");
+  } catch (error) {
+    if ((error as { code?: string }).code === "ENOENT") throw new Error(`robots.txt not found: ${source}`);
+    throw error;
+  }
 }
 
 export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<number> {
@@ -100,9 +111,13 @@ export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<num
       if (positionals[1] === "check") {
         const source = positionals[2];
         if (!source) throw new Error("Give a robots.txt path or site URL: botlens robots check https://example.com");
-        const text = await readRobotsSource(source, io.fetch ?? fetch);
-        const findings = checkRobots(text === undefined ? undefined : parseRobots(text));
-        io.stdout(findings.length ? findings.map((f) => `${f.level === "warning" ? "⚠" : "•"} ${f.message}`).join("\n") : "✓ No problems found in the AI crawler policy.");
+        const format = values.format ?? "terminal";
+        if (format !== "terminal" && format !== "json") throw new Error("--format for robots check must be terminal or json");
+        const text = await readRobotsSource(source, io.fetch ?? fetch, io.stdin);
+        const analysis = analyzeRobots(text);
+        const { findings } = analysis;
+        if (format === "json") io.stdout(JSON.stringify({ source, ...analysis }, null, 2));
+        else io.stdout(findings.length ? findings.map((f) => `${f.level === "warning" ? "⚠" : "•"} ${f.message}`).join("\n") : "✓ No problems found in the AI crawler policy.");
         return findings.some((f) => f.level === "warning") ? 1 : 0;
       }
       const block = (values.block ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- `botlens robots check --format json`: each AI bot's policy, a summary per purpose (training, AI search, user fetch, other AI) and the findings, for scripts and CI.
+- `botlens robots check -` reads robots.txt from standard input. Local files already worked; a missing file now gives a clear error.
+- `analyzeRobots(text)` in the API: the same structured result from robots.txt text.
+
 ## 1.1.0
 
 - **Traffic sent back:** counts visitors arriving from ChatGPT, Perplexity, Claude, Gemini, Copilot, Meta AI, Le Chat, DeepSeek, Grok and You.com (by referrer or `utm_source`), and compares them with each company's AI crawling: crawls per visit, best return, and companies that crawl without sending anyone.

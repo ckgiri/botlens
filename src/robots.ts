@@ -106,6 +106,36 @@ export function checkRobots(groups: RobotsGroup[] | undefined): Finding[] {
   return findings;
 }
 
+/** A purpose's policy across its bots: "mixed" when some are blocked and others aren't. */
+export type PurposePolicy = Policy | "mixed";
+
+export interface RobotsAnalysis {
+  /** False when there was no robots.txt (every bot is then allowed). */
+  found: boolean;
+  /** Every AI crawler and robots.txt-only token, with its policy. */
+  bots: Array<{ name: string; operator: string; purpose: Purpose; policy: Policy; robotsOnly: boolean }>;
+  purposes: Record<Purpose, PurposePolicy>;
+  findings: Finding[];
+}
+
+/** Check robots.txt text (or undefined for a missing file): each AI bot's policy, per purpose, and advice. */
+export function analyzeRobots(text: string | undefined): RobotsAnalysis {
+  const groups = text === undefined ? undefined : parseRobots(text);
+  const bots = [...BOTS.map((b) => ({ b, robotsOnly: false })), ...ROBOTS_ONLY.map((b) => ({ b, robotsOnly: true }))].map(({ b, robotsOnly }) => ({
+    name: b.name,
+    operator: b.operator,
+    purpose: b.purpose,
+    policy: groups ? policyFor(groups, b.name) : ("allowed" as Policy),
+    robotsOnly,
+  }));
+  const purposes = {} as Record<Purpose, PurposePolicy>;
+  for (const purpose of ["training", "search", "user", "other"] as Purpose[]) {
+    const seen = new Set(bots.filter((b) => b.purpose === purpose).map((b) => b.policy));
+    purposes[purpose] = seen.size === 1 ? [...seen][0]! : seen.has("blocked") || seen.has("partial") ? "mixed" : "allowed";
+  }
+  return { found: groups !== undefined, bots, purposes, findings: checkRobots(groups) };
+}
+
 export interface GenerateOptions {
   block: Purpose[];
 }

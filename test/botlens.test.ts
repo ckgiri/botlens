@@ -6,6 +6,7 @@ import { gzipSync } from "node:zlib";
 import { PassThrough } from "node:stream";
 import {
   analyze,
+  analyzeRobots,
   checkRobots,
   classify,
   formatBytes,
@@ -160,6 +161,22 @@ describe("robots.txt", () => {
     expect(checkRobots(undefined)[0]!.message).toMatch(/No robots.txt/);
   });
 
+  test("structured analysis from text", () => {
+    const a = analyzeRobots(text);
+    expect(a.found).toBe(true);
+    expect(a.bots.find((b) => b.name === "GPTBot")).toMatchObject({ operator: "OpenAI", purpose: "training", policy: "blocked", robotsOnly: false });
+    expect(a.bots.find((b) => b.name === "Google-Extended")).toMatchObject({ policy: "partial", robotsOnly: true }); // falls back to *
+    expect(a.purposes.training).toBe("mixed");
+    expect(a.findings).toEqual(checkRobots(groups));
+
+    const blockAll = analyzeRobots(generateRobots({ block: ["training", "search", "user", "other"] }));
+    expect(Object.values(blockAll.purposes)).toEqual(["blocked", "blocked", "blocked", "blocked"]);
+    const missing = analyzeRobots(undefined);
+    expect(missing.found).toBe(false);
+    expect(missing.purposes.search).toBe("allowed");
+    expect(missing.findings[0]!.message).toMatch(/No robots.txt/);
+  });
+
   test("generated policy", () => {
     const out = generateRobots({ block: ["training"] });
     expect(out).toContain("User-agent: GPTBot");
@@ -293,6 +310,23 @@ describe("end to end", () => {
     expect(await runCli(["robots", "check", "https://example.com"], io)).toBe(1);
     expect(stdout).toMatch(/OAI-SearchBot is blocked/);
 
+    stdout = "";
+    expect(await runCli(["robots", "check", join(dir, "robots.txt"), "--format", "json"], io)).toBe(1);
+    const json = JSON.parse(stdout);
+    expect(json.source).toBe(join(dir, "robots.txt"));
+    expect(json.bots.find((b: { name: string }) => b.name === "OAI-SearchBot").policy).toBe("blocked");
+    expect(json.purposes.search).toBe("mixed");
+    expect(json.findings.some((f: { message: string }) => /OAI-SearchBot is blocked/.test(f.message))).toBe(true);
+
+    stdout = "";
+    const stdin = new PassThrough();
+    stdin.end("User-agent: GPTBot\nDisallow: /\n");
+    expect(await runCli(["robots", "check", "-", "--format", "json"], { ...io, stdin })).toBe(1);
+    expect(JSON.parse(stdout).purposes.training).toBe("mixed");
+
+    expect(await runCli(["robots", "check", join(dir, "nope.txt")], io)).toBe(2);
+    expect(stderr).toMatch(/robots.txt not found/);
+    expect(await runCli(["robots", "check", "x", "--format", "csv"], io)).toBe(2);
     expect(await runCli(["robots", "--block", "nope"], io)).toBe(2);
     expect(await runCli(["missing.log"], io)).toBe(2);
     expect(stderr).toMatch(/Unknown purpose "nope"/);

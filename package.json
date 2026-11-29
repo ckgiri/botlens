@@ -1,6 +1,6 @@
 {
   "name": "botlens",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Find out which AI bots crawl your site and which ones send visitors back. Reads your server logs: GPTBot, ClaudeBot, PerplexityBot and 25 more, traffic from ChatGPT, Perplexity and Claude, fake bot detection against official IP ranges, and robots.txt checks. Zero dependencies.",
   "keywords": [
     "ai-crawlers",

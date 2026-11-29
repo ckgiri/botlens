@@ -37,6 +37,7 @@ No install, no account, and your logs never leave your machine.
 | Get a spreadsheet | `npx botlens access.log --format csv > bots.csv` |
 | Post a report in a PR or issue | `npx botlens access.log --format markdown` |
 | Check any site's robots.txt | `npx botlens robots check https://example.com` |
+| Check a local robots.txt in CI | `npx botlens robots check public/robots.txt --format json` |
 | Block AI training, keep AI search | `npx botlens robots --block training` |
 
 ## Where are my logs?
@@ -130,6 +131,17 @@ report.bots;       // per-crawler requests, bandwidth, verification
 report.operators;  // AI crawls vs visitors sent, per company
 report.findings;   // plain-language advice
 console.log(formatReport(report, "markdown"));
+```
+
+Check robots.txt text without fetching anything:
+
+```ts
+import { analyzeRobots } from "botlens";
+
+const robots = analyzeRobots("User-agent: GPTBot\nDisallow: /\n");
+robots.purposes; // { training: "mixed", search: "allowed", user: "allowed", other: "allowed" }
+robots.bots;     // every AI bot: name, operator, purpose, policy (allowed, partial or blocked)
+robots.findings; // the same advice as `botlens robots check`
 ```
 
 ## License
