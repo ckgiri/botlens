@@ -334,3 +334,20 @@ describe("end to end", () => {
     expect(() => parseSince("soon", 0)).toThrow(/--since/);
   });
 });
+
+describe("crawler list from aicrawlers", () => {
+  test("detects crawlers botlens didn't know before", async () => {
+    const { classify } = await import("../src/index.js");
+    expect(classify("Mozilla/5.0 (compatible; DeepSeekBot/1.0)")?.operator).toBe("DeepSeek");
+    expect(classify("Mozilla/5.0 (compatible; GPTBot/1.2)")?.verify?.ranges).toEqual(["https://openai.com/gptbot.json"]);
+    expect(classify("Mozilla/5.0 (compatible; Googlebot/2.1)")).toBeUndefined();
+  });
+
+  test("README lists every crawler", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { BOTS, ROBOTS_ONLY } = await import("../src/index.js");
+    const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+    for (const b of [...BOTS, ...ROBOTS_ONLY]) expect(readme, b.name).toContain(b.name);
+    expect(readme).toContain(`**${BOTS.length} AI crawlers`);
+  });
+});

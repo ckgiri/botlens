@@ -1,8 +1,15 @@
 # botlens
 
+<p>
+  <a href="https://www.npmjs.com/package/botlens"><img src="https://img.shields.io/npm/v/botlens" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/botlens"><img src="https://img.shields.io/npm/dm/botlens" alt="npm downloads per month"></a>
+  <a href="https://bundlephobia.com/package/botlens"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="zero dependencies"></a>
+  <a href="https://github.com/ckgiri/botlens/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/botlens" alt="MIT license"></a>
+</p>
+
 **Find out which AI bots crawl your site, and which ones send visitors back.**
 
-Point botlens at your server logs. In a few seconds you see every AI crawler (GPTBot, ClaudeBot, PerplexityBot and 25 more), how much bandwidth each one uses, how many visitors each AI company sends you in return, which "bots" are fakes, and whether your robots.txt does what you think.
+Point botlens at your server logs. In a few seconds you see every AI crawler (GPTBot, ClaudeBot, PerplexityBot and 81 more), how much bandwidth each one uses, how many visitors each AI company sends you in return, which "bots" are fakes, and whether your robots.txt does what you think.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ckgiri/botlens/main/docs/report.svg" alt="botlens report: AI crawlers with requests, bandwidth and verification; traffic each AI company sends back (OpenAI 1 visit per 7 crawls, Perplexity 1 per 3, ByteDance none); most-crawled sections; findings such as 212 fake GPTBot requests" width="100%">
@@ -104,22 +111,20 @@ No. Everything runs locally. With `--verify`, botlens downloads the public IP li
 
 ## Supported crawlers
 
-<details>
-<summary>28 AI crawlers and 10 AI products</summary>
+**84 AI crawlers and 10 AI products.** The crawler list comes from [aicrawlers](https://github.com/ckgiri/aicrawlers), which is checked every week for new bots.
 
 | Purpose | Crawlers |
 |---|---|
-| Training | GPTBot, ClaudeBot, anthropic-ai, Bytespider, CCBot, Meta-ExternalAgent, FacebookBot, cohere-training-data-crawler, AI2Bot, Diffbot, Timpibot, ImagesiftBot, omgili |
-| AI search | OAI-SearchBot, Claude-SearchBot, PerplexityBot, Applebot, Amazonbot, DuckAssistBot, YouBot |
-| User fetch | ChatGPT-User, Claude-User, Perplexity-User, Meta-ExternalFetcher, MistralAI-User |
-| Other AI | GoogleOther, Google-CloudVertexBot, cohere-ai |
+| Training | GPTBot, ClaudeBot, anthropic-ai, Meta-ExternalAgent, FacebookBot, MistralAI-Training, xAI-Grok, Bytespider, TikTokSpider, DeepSeekBot, QwenBot, KimiBot, MoonshotBot, Hunyuan, ERNIEBot, YiBot, CCBot, cohere-training-data-crawler, AI2Bot, Ai2Bot-Dolma, PanguBot, Diffbot, Timpibot, ImagesiftBot, Kangaroo Bot, img2dataset, LAIONDownloader, Cotoyogi, ICC-Crawler, omgili |
+| AI search | OAI-SearchBot, Claude-SearchBot, PerplexityBot, Applebot, meta-webindexer, Amazonbot, Amzn-SearchBot, AzureAI-SearchBot, MistralAI-Index, Kimi-SearchBot, DuckAssistBot, PetalBot, Bravebot, ExaBot, TavilyBot, YouBot, PhindBot, iaskspider, Cloudflare-AutoRAG |
+| User fetch | ChatGPT-User, ChatGPT Agent, Claude-User, Claude-Code, Claude-Agent, Perplexity-User, Gemini-Deep-Research, Google-NotebookLM, GoogleAgent-Mariner, Google-Agent, Meta-ExternalFetcher, Amzn-User, NovaAct, MistralAI-User, Kimi-User, TongyiBot, YiyanBot, kagi-fetcher, Manus-User |
+| Other AI | OAI-AdsBot, Claude-Web, Google-CloudVertexBot, GoogleOther, GoogleOther-Image, GoogleOther-Video, bedrockbot, GrokBot, DoubaoBot, cohere-ai, YandexAdditional, LinerBot, FirecrawlAgent, Crawl4AI, Brightbot, SemrushBot-OCOB |
 
 Visits are counted from ChatGPT, Perplexity, Claude, Gemini, Copilot, Meta AI, Le Chat, DeepSeek, Grok and You.com, by referrer or the `utm_source` tag some of them add to links.
 
-robots.txt checks also cover `Google-Extended` and `Applebot-Extended`, which opt you out of Gemini and Apple Intelligence training without affecting Google Search, Siri or Spotlight.
+robots.txt checks also cover `Google-Extended`, `Applebot-Extended`, `Webzio-Extended`, which opt you out of AI training without affecting Google Search, Siri, Spotlight or news search.
 
-New bots appear all the time. Pull requests adding crawlers, AI products or verification sources are welcome.
-</details>
+New bots appear all the time. To add a crawler, open an issue or pull request on [aicrawlers](https://github.com/ckgiri/aicrawlers); AI products and verification sources are welcome here.
 
 ## Use it from code
 

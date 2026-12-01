@@ -6,8 +6,11 @@ const { version } = JSON.parse(readFileSync("./package.json", "utf8")) as { vers
 export default defineConfig({
   entry: { index: "src/index.ts", cli: "src/cli.ts" },
   format: ["esm", "cjs"],
-  dts: { entry: { index: "src/index.ts" } },
+  dts: { entry: { index: "src/index.ts" }, resolve: ["aicrawlers"] },
   target: "node20",
   clean: true,
   define: { __VERSION__: JSON.stringify(version) },
+  // The crawler list is bundled in, so botlens has no runtime dependencies.
+  noExternal: ["aicrawlers"],
+  removeNodeProtocol: false,
 });

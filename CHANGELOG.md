@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- **84 AI crawlers** (was 28): the list now comes from [aicrawlers](https://github.com/ckgiri/aicrawlers), which is checked every week for new bots. New ones include ChatGPT Agent, Claude-Code, Gemini-Deep-Research, DeepSeekBot, GrokBot, xAI-Grok, MistralAI-Training, Amzn-SearchBot, TikTokSpider, QwenBot, KimiBot, Hunyuan, ERNIEBot and Bravebot. It is bundled in, so botlens still has no dependencies.
+- Matching is on whole tokens, so a User-Agent that only contains a crawler's name inside another word is no longer counted.
+- More crawlers can be verified: GoogleOther-Image, GoogleOther-Video (reverse DNS) and Amazonbot (reverse DNS).
+- robots.txt checks also cover `Webzio-Extended`.
+- README: the supported-crawler list is shown in full.
+
 ## 1.2.0
 
 - `botlens robots check --format json`: each AI bot's policy, a summary per purpose (training, AI search, user fetch, other AI) and the findings, for scripts and CI.
