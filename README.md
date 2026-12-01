@@ -111,7 +111,7 @@ No. Everything runs locally. With `--verify`, botlens downloads the public IP li
 
 ## Supported crawlers
 
-**98 AI crawlers and 10 AI products.** The crawler list comes from [Known AI Bots](https://github.com/known-ai-bots/known-ai-bots) through [aicrawlers](https://github.com/ckgiri/aicrawlers). It's checked every week, and each bot links to its operator's documentation or is marked as undocumented.
+**98 AI crawlers and 10 AI products.** The crawler list comes from [Known AI Bots](https://github.com/ckgiri/known-ai-bots) through [aicrawlers](https://github.com/ckgiri/aicrawlers). It's checked every week, and each bot links to its operator's documentation or is marked as undocumented.
 
 | Purpose | Crawlers |
 |---|---|
@@ -124,7 +124,7 @@ Visits are counted from ChatGPT, Perplexity, Claude, Gemini, Copilot, Meta AI, L
 
 robots.txt checks also cover `Applebot-Extended`, `Cloudflare-AutoRAG`, `Google-Extended`, `Webzio-Extended`: tokens that only work in robots.txt, such as opting out of Gemini and Apple Intelligence training without affecting Google Search, Siri or Spotlight.
 
-New bots appear all the time. To add a crawler, open an issue on [Known AI Bots](https://github.com/known-ai-bots/known-ai-bots); AI products and verification sources are welcome here.
+New bots appear all the time. To add a crawler, open an issue on [Known AI Bots](https://github.com/ckgiri/known-ai-bots); AI products and verification sources are welcome here.
 
 ## Use it from code
 
