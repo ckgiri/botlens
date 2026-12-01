@@ -155,7 +155,10 @@ describe("robots.txt", () => {
     expect(policyFor(groups, "Bytespider")).toBe("partial"); // falls back to *
     const messages = checkRobots(groups).map((f) => f.message);
     expect(messages.some((m) => m.startsWith("OAI-SearchBot is blocked"))).toBe(true);
-    expect(messages.some((m) => m.startsWith("Inconsistent training policy: GPTBot, CCBot are blocked, but ClaudeBot"))).toBe(true);
+    const inconsistent = messages.find((m) => m.startsWith("Inconsistent training policy:"));
+    expect(inconsistent).toMatch(/GPTBot/);
+    expect(inconsistent).toMatch(/CCBot/);
+    expect(inconsistent).toMatch(/are blocked, but .* can still collect training data/);
     expect(messages.some((m) => m.includes('"User-agent: Google-Extended"'))).toBe(true);
     expect(checkRobots(parseRobots("User-agent: *\nDisallow: /"))[0]!.message).toMatch(/blocks every crawler/);
     expect(checkRobots(undefined)[0]!.message).toMatch(/No robots.txt/);
@@ -189,7 +192,7 @@ describe("robots.txt", () => {
 
 describe("verification", () => {
   const gptbot = BOTS.find((b) => b.name === "GPTBot")!;
-  const applebot = BOTS.find((b) => b.name === "Applebot")!;
+  const petalbot = BOTS.find((b) => b.name === "PetalBot")!;
 
   test("official IP ranges", async () => {
     const result = await verifyBot(gptbot, new Map([["20.15.240.10", 5], ["203.0.113.9", 2]]), { fetch: fakeFetch().impl, cacheDir: null });
@@ -204,16 +207,16 @@ describe("verification", () => {
   test("reverse DNS with forward confirmation", async () => {
     const resolver = {
       reverse: async (ip: string) => {
-        if (ip === "17.0.0.1") return ["17-0-0-1.applebot.apple.com"];
+        if (ip === "17.0.0.1") return ["petalbot-17-0-0-1.petalsearch.com"];
         if (ip === "6.6.6.6") return ["evil.example.com"];
-        if (ip === "7.7.7.7") return ["fake.applebot.apple.com"];
+        if (ip === "7.7.7.7") return ["fake.petalsearch.com"];
         if (ip === "8.8.8.8") throw Object.assign(new Error("timeout"), { code: "ETIMEOUT" });
         throw Object.assign(new Error("no PTR"), { code: "ENOTFOUND" });
       },
-      lookup: async (host: string) => (host === "17-0-0-1.applebot.apple.com" ? ["17.0.0.1"] : ["9.9.9.9"]),
+      lookup: async (host: string) => (host === "petalbot-17-0-0-1.petalsearch.com" ? ["17.0.0.1"] : ["9.9.9.9"]),
     };
     const ips = new Map([["17.0.0.1", 9], ["6.6.6.6", 1], ["7.7.7.7", 1], ["8.8.8.8", 1], ["5.5.5.5", 1]]);
-    expect(Object.fromEntries(await verifyBot(applebot, ips, { resolver }))).toEqual({
+    expect(Object.fromEntries(await verifyBot(petalbot, ips, { resolver }))).toEqual({
       "17.0.0.1": "verified",
       "6.6.6.6": "spoofed",
       "7.7.7.7": "spoofed", // reverse name looks right but doesn't resolve back

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- **98 AI crawlers** (was 84), from the [Known AI Bots](https://github.com/known-ai-bots/known-ai-bots) list via aicrawlers 1.2.0. New ones include ElevenlabsCrawler, Reflectionbot, SBIntuitionsBot, ExaSearchBot, ShapBot, LinkupBot, Cloudflare-AI-Search and Google-GeminiNotebook.
+- More crawlers can be verified against official IP lists: OAI-AdsBot, CCBot, DuckAssistBot, Applebot, Google's crawlers and agents, Mistral and Kimi.
+- Purposes corrected from the operators' documentation, for example Amazonbot now counts as training.
+- Removed tokens no operator documents, including ExaBot, which also matched Exalead's unrelated search crawler.
+
 ## 1.3.0
 
 - **84 AI crawlers** (was 28): the list now comes from [aicrawlers](https://github.com/ckgiri/aicrawlers), which is checked every week for new bots. New ones include ChatGPT Agent, Claude-Code, Gemini-Deep-Research, DeepSeekBot, GrokBot, xAI-Grok, MistralAI-Training, Amzn-SearchBot, TikTokSpider, QwenBot, KimiBot, Hunyuan, ERNIEBot and Bravebot. It is bundled in, so botlens still has no dependencies.

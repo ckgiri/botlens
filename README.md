@@ -9,7 +9,7 @@
 
 **Find out which AI bots crawl your site, and which ones send visitors back.**
 
-Point botlens at your server logs. In a few seconds you see every AI crawler (GPTBot, ClaudeBot, PerplexityBot and 81 more), how much bandwidth each one uses, how many visitors each AI company sends you in return, which "bots" are fakes, and whether your robots.txt does what you think.
+Point botlens at your server logs. In a few seconds you see every AI crawler (GPTBot, ClaudeBot, PerplexityBot and 95 more), how much bandwidth each one uses, how many visitors each AI company sends you in return, which "bots" are fakes, and whether your robots.txt does what you think.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ckgiri/botlens/main/docs/report.svg" alt="botlens report: AI crawlers with requests, bandwidth and verification; traffic each AI company sends back (OpenAI 1 visit per 7 crawls, Perplexity 1 per 3, ByteDance none); most-crawled sections; findings such as 212 fake GPTBot requests" width="100%">
@@ -111,20 +111,20 @@ No. Everything runs locally. With `--verify`, botlens downloads the public IP li
 
 ## Supported crawlers
 
-**84 AI crawlers and 10 AI products.** The crawler list comes from [aicrawlers](https://github.com/ckgiri/aicrawlers), which is checked every week for new bots.
+**98 AI crawlers and 10 AI products.** The crawler list comes from [Known AI Bots](https://github.com/known-ai-bots/known-ai-bots) through [aicrawlers](https://github.com/ckgiri/aicrawlers). It's checked every week, and each bot links to its operator's documentation or is marked as undocumented.
 
 | Purpose | Crawlers |
 |---|---|
-| Training | GPTBot, ClaudeBot, anthropic-ai, Meta-ExternalAgent, FacebookBot, MistralAI-Training, xAI-Grok, Bytespider, TikTokSpider, DeepSeekBot, QwenBot, KimiBot, MoonshotBot, Hunyuan, ERNIEBot, YiBot, CCBot, cohere-training-data-crawler, AI2Bot, Ai2Bot-Dolma, PanguBot, Diffbot, Timpibot, ImagesiftBot, Kangaroo Bot, img2dataset, LAIONDownloader, Cotoyogi, ICC-Crawler, omgili |
-| AI search | OAI-SearchBot, Claude-SearchBot, PerplexityBot, Applebot, meta-webindexer, Amazonbot, Amzn-SearchBot, AzureAI-SearchBot, MistralAI-Index, Kimi-SearchBot, DuckAssistBot, PetalBot, Bravebot, ExaBot, TavilyBot, YouBot, PhindBot, iaskspider, Cloudflare-AutoRAG |
-| User fetch | ChatGPT-User, ChatGPT Agent, Claude-User, Claude-Code, Claude-Agent, Perplexity-User, Gemini-Deep-Research, Google-NotebookLM, GoogleAgent-Mariner, Google-Agent, Meta-ExternalFetcher, Amzn-User, NovaAct, MistralAI-User, Kimi-User, TongyiBot, YiyanBot, kagi-fetcher, Manus-User |
-| Other AI | OAI-AdsBot, Claude-Web, Google-CloudVertexBot, GoogleOther, GoogleOther-Image, GoogleOther-Video, bedrockbot, GrokBot, DoubaoBot, cohere-ai, YandexAdditional, LinerBot, FirecrawlAgent, Crawl4AI, Brightbot, SemrushBot-OCOB |
+| Training | QwenBot, AI2Bot, Ai2Bot-Dolma, Amazonbot, anthropic-ai, ClaudeBot, ERNIEBot, Bytespider, TikTokSpider, cohere-training-data-crawler, CCBot, DeepSeekBot, ElevenlabsCrawler, PanguBot, img2dataset, Kangaroo Bot, FacebookBot, Meta-ExternalAgent, MistralAI-Training, KimiBot, GPTBot, Reflectionbot, SBIntuitionsBot, Hunyuan, Timpibot, xAI-Grok |
+| AI search | amazon-kendra, amazon-QBusiness, Amzn-SearchBot, Claude-SearchBot, Applebot, atlassian-bot, Bravebot, TerraCotta, Channel3Bot, Cloudflare-AI-Search, DuckAssistBot, ExaSearchBot, PetalBot, iaskspider, LinkupBot, Meta-WebIndexer, AzureAI-SearchBot, MistralAI-Index, Kimi-SearchBot, OAI-SearchBot, ShapBot, PerplexityBot, PhindBot, TavilyBot, YouBot |
+| User fetch | TongyiBot, Amzn-User, NovaAct, Claude-Agent, Claude-User, YiyanBot, Diffbot-User, ElevenlabsBot, ExaUser, Gemini-Deep-Research, Google-Agent, Google-GeminiNotebook, Google-NotebookLM, GoogleAgent-Mariner, Haiku-SearchBot, kagi-fetcher, Liner-User, Manus-User, Meta-ExternalFetcher, MistralAI-User, Kimi-User, Mozilla-Tabstack, ChatGPT Agent, ChatGPT-User, Shap-User, Perplexity-User |
+| Other AI | bedrockbot, Claude-Web, Brightbot, DoubaoBot, cohere-ai, Diffbot, FirecrawlAgent, Google-CloudVertexBot, GoogleOther, GoogleOther-Image, GoogleOther-Video, ImagesiftBot, KlaviyoAIBot, LinerBot, ICC-Crawler, OAI-AdsBot, Cotoyogi, SemrushBot-OCOB, omgili, GrokBot, YandexAdditional |
 
 Visits are counted from ChatGPT, Perplexity, Claude, Gemini, Copilot, Meta AI, Le Chat, DeepSeek, Grok and You.com, by referrer or the `utm_source` tag some of them add to links.
 
-robots.txt checks also cover `Google-Extended`, `Applebot-Extended`, `Webzio-Extended`, which opt you out of AI training without affecting Google Search, Siri, Spotlight or news search.
+robots.txt checks also cover `Applebot-Extended`, `Cloudflare-AutoRAG`, `Google-Extended`, `Webzio-Extended`: tokens that only work in robots.txt, such as opting out of Gemini and Apple Intelligence training without affecting Google Search, Siri or Spotlight.
 
-New bots appear all the time. To add a crawler, open an issue or pull request on [aicrawlers](https://github.com/ckgiri/aicrawlers); AI products and verification sources are welcome here.
+New bots appear all the time. To add a crawler, open an issue on [Known AI Bots](https://github.com/known-ai-bots/known-ai-bots); AI products and verification sources are welcome here.
 
 ## Use it from code
 
