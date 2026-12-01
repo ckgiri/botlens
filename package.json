@@ -36,7 +36,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "botlens": "./dist/cli.js"
+    "botlens": "dist/cli.js"
   },
   "exports": {
     ".": {
